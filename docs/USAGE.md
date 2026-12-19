@@ -98,6 +98,7 @@ If boot-chain or other partitions were changed, restoring a rootfs alone may not
 The desktop backup-source option performs the actual write directly, without the built-image rehearsal switch. All writes still require explicit confirmation.
 For any stopped write, preserve logs and consult recovery guidance rather than retrying blindly.
 
+<<<<<<< HEAD
 ### Restore partitions from a backup
 
 Use this when you want specific MTD images back, or the whole captured set (for example after a flash that changed more than rootfs):
@@ -111,6 +112,20 @@ Use this when you want specific MTD images back, or the whole captured set (for 
 The tool restores the chosen partitions from the highest MTD index downward. Partitions that already match the backup are left untouched.
 Unchecked partitions are not read or written. Best-effort partitions that the backup could not capture in full (listed in `DEGRADED.json`) are skipped, not written as filler bytes.
 Writing the boot chain or preloader can leave the modem unbootable if power or USB drops.
+=======
+### Restore the entire backup
+
+Use this when boot-chain or other non-rootfs partitions also need to match the backup (for example after a failed flash that touched more than rootfs):
+
+1. Open **Flash OpenWrt** and choose **Entire backup (all partitions)**.
+2. Select the **complete, verified backup folder from this unit**.
+3. Accept the risk checklist and type the phrase the tool shows (`WRITE write all-partitions FROM-BACKUP …`).
+4. Keep power and USB connected until every partition is compared and, if needed, rewritten and verified.
+
+The tool restores partitions from the highest MTD index down to the preloader. Partitions that already match the backup are left untouched.
+Best-effort partitions that the backup could not capture in full (listed in `DEGRADED.json`) are skipped, not written as filler bytes.
+This is a full NAND recovery for the captured set; a power or USB loss during the write can leave the modem unbootable.
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
 
 ## Boot order
 

@@ -81,6 +81,7 @@ class FullRestoreTests(unittest.TestCase):
         self.assertIn('proinfo', matched)
         self.assertNotIn('rootfs_a', writes)
 
+<<<<<<< HEAD
     def test_phrase_names_the_unit_or_the_chosen_partitions(self):
         self.assertEqual(fr.phrase('abcd' * 16, False, True),
                          'WRITE write all-partitions FROM-BACKUP abcdabcdabcd NO-UART')
@@ -96,6 +97,11 @@ class FullRestoreTests(unittest.TestCase):
                          ['misc', 'preloader'])
         with self.assertRaisesRegex(ValueError, 'unknown partition'):
             fr.select_partitions(self.table, 'nope')
+=======
+    def test_phrase_names_the_unit(self):
+        self.assertEqual(fr.phrase('abcd' * 16, False, True),
+                         'WRITE write all-partitions FROM-BACKUP abcdabcdabcd NO-UART')
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
 
     def test_offline_main_accepts_a_verified_backup(self):
         loader = self.root / 'loader'

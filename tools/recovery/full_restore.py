@@ -43,6 +43,7 @@ def degraded_names(backup):
     return set(data)
 
 
+<<<<<<< HEAD
 def phrase(unit_sha, same_disk, no_uart=False, names=None):
     """names=None means every captured partition. A short list is named; a longer one is bound by a hash of the sorted names."""
     if not names:
@@ -80,6 +81,13 @@ def select_partitions(table, only):
     return [p for p in table if p['name'] in names]
 
 
+=======
+def phrase(unit_sha, same_disk, no_uart=False):
+    text = f'WRITE write all-partitions FROM-BACKUP {unit_sha[:12]}'
+    return text + (' NO-UART' if no_uart else '') + (' SAME-DISK' if same_disk else '')
+
+
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
 def copy_piece(src, dest, offset, length):
     dest.unlink(missing_ok=True)
     with open(src, 'rb') as stream, open(dest, 'wb') as out:
@@ -192,12 +200,16 @@ def main():
     ap.add_argument('--uart-log', type=Path)
     ap.add_argument('--no-uart', action='store_true',
                     help='no UART log, so no boot log if the restored images fail to boot')
+<<<<<<< HEAD
     ap.add_argument('--only', default='',
                     help='comma-separated partitions to restore (name, mtd29, or 29). Empty restores every image.')
+=======
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
     args = ap.parse_args()
     backup, loader = args.backup.resolve(strict=True), args.loader.resolve(strict=True)
     if (backup / 'SNAPSHOT.json').is_file():
         raise ValueError('this folder is a snapshot, not a complete backup')
+<<<<<<< HEAD
     full, by_name = verified_backup(backup, loader)
     skip = degraded_names(backup)
     unknown = skip - {p['name'] for p in full}
@@ -213,6 +225,20 @@ def main():
     shown = 'all' if selected is None else ', '.join(f'mtd{p["index"]:02d}-{p["name"]}' for p in table)
     print(f'write: {shown} ({len(table)} images)'
           + (f' ({len(skip & {p["name"] for p in table})} degraded skipped)' if skip else '')
+=======
+    table, by_name = verified_backup(backup, loader)
+    skip = degraded_names(backup)
+    unknown = skip - {p['name'] for p in table}
+    if unknown:
+        raise ValueError('DEGRADED.json names partitions this layout does not have: ' + ', '.join(sorted(unknown)))
+    host = digest(host_identity().encode())
+    identity = {'target': 'all-partitions', 'da': DA_HASH, 'host': host, 'tools': tools_digest(),
+                'unit': by_name['proinfo']['sha256'], 'layout': digest(json.dumps(
+                    [{k: p[k] for k in ('index', 'name', 'size', 'erase_size', 'offset')} for p in table],
+                    sort_keys=True).encode())}
+    print(f'write: all {len(table)} backup images'
+          + (f' ({len(skip)} degraded skipped)' if skip else '')
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
           + f'; unit {identity["unit"][:12]}; no reboot or retry')
     if not args.write:
         print('OFFLINE DRY RUN: no hardware import, USB command or write; execution gates not checked')
@@ -242,6 +268,7 @@ def main():
         raise ValueError('less than 256 MiB free for capture pieces')
     if not sys.stdin.isatty():
         raise ValueError('typed confirmation needs an interactive terminal')
+<<<<<<< HEAD
     expected_phrase = phrase(identity['unit'], same_disk, args.no_uart, selected)
     print(('Confirm stable power' if args.no_uart else 'Confirm UART RX capture continues, stable power')
           + ', no stock upgrade/FOTA pending.')
@@ -250,6 +277,13 @@ def main():
         print('This includes the boot chain and preloader. A power or USB loss can leave the modem unbootable.')
     else:
         print('Selected: ' + ', '.join(selected))
+=======
+    expected_phrase = phrase(identity['unit'], same_disk, args.no_uart)
+    print(('Confirm stable power' if args.no_uart else 'Confirm UART RX capture continues, stable power')
+          + ', no stock upgrade/FOTA pending.')
+    print('Every captured partition will be compared and, if it differs, rewritten from this unit\'s backup.')
+    print('This includes the boot chain and preloader. A power or USB loss can leave the modem unbootable.')
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
     if skip:
         print('Degraded (not fully captured) partitions will not be written: ' + ', '.join(sorted(skip)))
     if same_disk:
@@ -257,9 +291,15 @@ def main():
     if input(f'Type exactly {expected_phrase!r} to attest those checks and authorize this operation: ') != expected_phrase:
         raise ValueError('operation not confirmed')
     run = Path(tempfile.mkdtemp(prefix='full-restore-write-', dir=probe_dir)).resolve()
+<<<<<<< HEAD
     receipt = {'schema': 1, 'run': str(run), 'target': identity['target'], 'mode': 'write', 'status': 'STARTED',
                'identity': identity, 'created': time.time(), 'uart': str(uart) if uart else None,
                'no_uart': args.no_uart, 'same_disk_backup': same_disk, 'skip': sorted(skip), 'only': selected}
+=======
+    receipt = {'schema': 1, 'run': str(run), 'target': 'all-partitions', 'mode': 'write', 'status': 'STARTED',
+               'identity': identity, 'created': time.time(), 'uart': str(uart) if uart else None,
+               'no_uart': args.no_uart, 'same_disk_backup': same_disk, 'skip': sorted(skip)}
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
     save(run, receipt)
     mtk = None
     previous_cwd = Path.cwd()
@@ -277,7 +317,11 @@ def main():
         receipt['wrote'] = wrote
         receipt['matched'] = matched
         receipt['skipped'] = skipped
+<<<<<<< HEAD
         print('Selected partitions match the backup (wrote or already matched). No reboot issued.')
+=======
+        print('All captured partitions match the backup (wrote or already matched). No reboot issued.')
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
     except BaseException:
         receipt['status'] = 'STOP_UNVERIFIED'
         print('STOP: no retry or reboot. Preserve recovery state and private logs.')
