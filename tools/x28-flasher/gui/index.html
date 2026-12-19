@@ -117,11 +117,7 @@ const MENU = [
   ["backup", "Backup", "Save every partition on the board to this computer. Do this first."],
   ["access", "Root access", "Root SSH (key only, port 22) on the stock firmware in slot B, with the key you choose or a new one. Builds from a slot B image, rehearses, then writes."],
   ["build", "Get an image", "Downloads a release's signed image, or builds one from the release's assembly bundle and your backup."],
-<<<<<<< HEAD
   ["flash", "Flash OpenWrt", "Write a built/downloaded image, restore a backup rootfs, or restore selected MTD partitions / the full backup."],
-=======
-  ["flash", "Flash OpenWrt", "Write a built/downloaded image, restore a backup rootfs, or restore the entire backup."],
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
   ["boot", "Boot order", "Choose which slot the modem boots: A (OpenWrt) or B (vendor firmware). Over SSH on the running modem."],
   ["read", "Read & verify", "Read one partition from the board and compare it with your backup. Writes nothing."],
   ["uart", "UART monitor", "Capture the serial console to a log. A flash needs it unless you have no adapter."],
@@ -450,40 +446,18 @@ const optionList = (items, label = leaf, selected) => items.map((v, i) => `<opti
 const PARTS = ["preloader","preloader_backup","proinfo","misc","para","expdb","nvcfg","nvdata","protect1","protect2","mcf1_a","mcf2_a","mcf1_b","mcf2_b","seccfg","boot_para","nvram","md1img_a","md1dsp_a","spmfw_a","pi_img_a","dpm_a","medmcu_a","sspm_a","mcupm_a","lk_a","tee_a","boot_a","rootfs_sig_a","rootfs_a","md1img_b","md1dsp_b","spmfw_b","pi_img_b","dpm_b","medmcu_b","sspm_b","mcupm_b","lk_b","tee_b","boot_b","rootfs_sig_b","rootfs_b","loader_ext_a","loader_ext_b","raw1","raw2","qraw","user_config","productinfo","user_data"];
 function flashForm() {
   const st = S.st, b = st.build, src = S.flSource || "image", saved = src === "backup", full = src === "full";
-<<<<<<< HEAD
   const picked = (name) => !Array.isArray(S.flOnly) || S.flOnly.includes(name);
   const none = full && Array.isArray(S.flOnly) && !S.flOnly.length;
   const blocked = none ? "Choose at least one partition." : (!saved && !full && !b.images.length ? "No built/downloaded image yet. Get an image first, or choose a backup restore." : "");
-=======
-<<<<<<< HEAD
-  const picked = (name) => !Array.isArray(S.flOnly) || S.flOnly.includes(name);
-  const none = full && Array.isArray(S.flOnly) && !S.flOnly.length;
-  const blocked = none ? "Choose at least one partition." : (!saved && !full && !b.images.length ? "No built/downloaded image yet. Get an image first, or choose a backup restore." : "");
-=======
-  const blocked = !saved && !full && !b.images.length ? "No built/downloaded image yet. Get an image first, or choose a backup restore." : "";
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
   return `<div class="box" style="padding:18px;display:grid;gap:14px;max-width:760px">
     <div><span class="lbl">Image source</span>
       <label class="chk"><input type="radio" name="fl-source" value="image" data-act="fl-source" ${saved || full ? "" : "checked"}><span>Built / downloaded image</span></label>
       <label class="chk"><input type="radio" name="fl-source" value="backup" data-act="fl-source" ${saved ? "checked" : ""}><span>Rootfs from a verified backup (restore saved firmware)</span></label>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
       <label class="chk"><input type="radio" name="fl-source" value="full" data-act="fl-source" ${full ? "checked" : ""}><span>Partitions from this backup</span></label>
     </div>
     ${full ? `<div class="warn">Checked partitions are rewritten from this unit's backup when they differ. Leave them all checked to restore the whole backup, including the boot chain and preloader.</div>
       <label class="chk"><input type="checkbox" id="fl-all" ${!Array.isArray(S.flOnly) ? "checked" : ""}><span>All partitions</span></label>
       <div class="box scroll" style="max-height:280px;padding:8px 12px;display:grid;gap:4px">${PARTS.map((name, i) => `<label class="chk"><input type="checkbox" class="fl-part" value="${name}" ${picked(name) ? "checked" : ""}><span class="mono">mtd${String(i).padStart(2, "0")} ${esc(name)}</span></label>`).join("")}</div>`
-<<<<<<< HEAD
-=======
-=======
-      <label class="chk"><input type="radio" name="fl-source" value="full" data-act="fl-source" ${full ? "checked" : ""}><span>Entire backup (all partitions)</span></label>
-    </div>
-    ${full ? `<div class="warn">Writes every captured partition from this unit's backup, including boot chain and preloader. Partitions that already match are skipped. Keep power and USB connected the whole time.</div>`
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
       : `<div><span class="lbl">Target slot to write</span>
       <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
         <label class="chk" style="border:1px solid var(--acc);border-radius:10px;padding:10px 14px"><input type="radio" name="fl-slot" value="a" ${S.flSlot === "b" ? "" : "checked"}><span><b>Slot A</b> · replaces the image in A, even if A is selected to boot. Slot B and boot order stay unchanged.</span></label>
@@ -491,15 +465,7 @@ function flashForm() {
       </div></div>`}
     ${saved ? `<label class="f"><span class="lbl">Source rootfs in the backup</span><select id="fl-backup-rootfs"><option value="a" ${S.flBackupRootfs === "b" ? "" : "selected"}>rootfs_a</option><option value="b" ${S.flBackupRootfs === "b" ? "selected" : ""}>rootfs_b</option></select></label>
       <p class="mut">Writes the exact saved rootfs and its settings. To return to vendor firmware, use this unit's original vendor backup. This is not a full-device restore; boot order and other partitions stay unchanged.</p>`
-<<<<<<< HEAD
       : full ? `<p class="mut">Only the boxes you leave checked are written. Partitions that already match the backup are left untouched.</p>`
-=======
-<<<<<<< HEAD
-      : full ? `<p class="mut">Only the boxes you leave checked are written. Partitions that already match the backup are left untouched.</p>`
-=======
-      : full ? `<p class="mut">Uses every image in the verified backup folder. Boot selection is restored from the backup's misc partition.</p>`
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
       : `<label class="f"><span class="lbl">Image to flash</span><select id="fl-image">${optionList(b.images, imageLabel, S.flImage)}</select></label>`}
     <label class="f"><span class="lbl">Verified backup of this unit${saved || full ? " (image source)" : ""}</span><span style="display:flex;gap:8px"><input type="text" id="fl-backup" list="fl-backups" value="${esc(S.flBackup ?? b.backups[0] ?? "")}" placeholder="Folder of your complete verified backup"><datalist id="fl-backups">${optionList(b.backups, (v) => v)}</datalist><button type="button" class="btn" data-act="browse" data-target="fl-backup" data-kind="folder" style="flex:none;height:40px">Browse…</button></span></label>
     ${saved || full ? "" : `<label class="chk"><input class="sw" type="checkbox" id="fl-rehearse" checked><span><b>Rehearsal</b> · write the unit's own original back, read it back and compare: it proves the path before the real write. Optional; turn it off for the real write${b.stale_rehearsals && !b.rehearsals.length ? " (your last rehearsal was made with an older version of the app)" : ""}.</span></label>`}
@@ -675,14 +641,7 @@ document.addEventListener("click", async (e) => {
         candidate: source === "image" ? ($("#fl-image")?.value || "") : "",
         backup_rootfs: source === "backup" ? ($("#fl-backup-rootfs")?.value || null) : null,
         backup_full: source === "full",
-<<<<<<< HEAD
         only: source === "full" && Array.isArray(S.flOnly) ? S.flOnly : null,
-=======
-<<<<<<< HEAD
-        only: source === "full" && Array.isArray(S.flOnly) ? S.flOnly : null,
-=======
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         backup: $("#fl-backup").value.trim(),
         mode: source === "full" ? "write" : ($("#fl-rehearse")?.checked ? "identical" : "write"),
         prior: $("#fl-prior")?.value || "",

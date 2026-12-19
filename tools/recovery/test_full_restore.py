@@ -52,20 +52,13 @@ class FullRestoreTests(unittest.TestCase):
     def test_matching_partitions_are_skipped_and_changed_ones_are_rewritten(self):
         live = {p['name']: (b'CHANGED!!!!!!!!!!!'[:p['size']] if p['name'] == 'misc' else Path(p['image']).read_bytes())
                 for p in self.table}
-<<<<<<< HEAD
         out, wrote, matched, skipped = fr.run_session(self.fake_da(live), self.table, self.root, skip=(), target='misc')
-=======
-        out, wrote, matched, skipped = fr.run_session(self.fake_da(live), self.table, self.root, skip=())
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         self.assertEqual(wrote, ['misc'])
         self.assertEqual(set(matched), {'proinfo', 'rootfs_a', 'preloader'})
         self.assertEqual(skipped, [])
         self.assertEqual(fr.digest(live['misc']), self.table[1]['sha256'])
         events = [json.loads(line) for line in (out / 'journal.jsonl').read_text().splitlines()]
-<<<<<<< HEAD
         self.assertEqual(events[0]['target'], 'misc')
-=======
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         self.assertEqual(events[-1]['status'], 'ALL_PARTITIONS_VERIFIED')
 
     def test_degraded_partitions_are_not_written(self):
@@ -89,10 +82,6 @@ class FullRestoreTests(unittest.TestCase):
         self.assertIn('proinfo', matched)
         self.assertNotIn('rootfs_a', writes)
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     def test_phrase_names_the_unit_or_the_chosen_partitions(self):
         self.assertEqual(fr.phrase('abcd' * 16, False, True),
                          'WRITE write all-partitions FROM-BACKUP abcdabcdabcd NO-UART')
@@ -108,14 +97,6 @@ class FullRestoreTests(unittest.TestCase):
                          ['misc', 'preloader'])
         with self.assertRaisesRegex(ValueError, 'unknown partition'):
             fr.select_partitions(self.table, 'nope')
-<<<<<<< HEAD
-=======
-=======
-    def test_phrase_names_the_unit(self):
-        self.assertEqual(fr.phrase('abcd' * 16, False, True),
-                         'WRITE write all-partitions FROM-BACKUP abcdabcdabcd NO-UART')
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
 
     def test_offline_main_accepts_a_verified_backup(self):
         loader = self.root / 'loader'

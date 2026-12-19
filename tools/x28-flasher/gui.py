@@ -325,10 +325,6 @@ def build_command(fl, action, params, loader):
         if params.get("mode") not in ("identical", "write"):
             raise ValueError("choose a rehearsal or the write")
         backup_rootfs = params.get('backup_rootfs')
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         only = params.get('only')
         if isinstance(only, str):
             only = [part.strip() for part in only.split(',') if part.strip()]
@@ -344,16 +340,6 @@ def build_command(fl, action, params, loader):
             if only is not None and (not only or any(not __import__('re').fullmatch(r'[A-Za-z0-9_]{1,40}', name) for name in only)):
                 raise ValueError('choose partition names from the backup')
             params['only'] = only
-<<<<<<< HEAD
-=======
-=======
-        if backup_full:
-            if backup_rootfs is not None or params.get('candidate') or params.get('base') or params.get('mode') != 'write':
-                raise ValueError('full backup restore writes every image, without a slot, built image or rehearsal')
-            if (Path(str(params.get('backup') or '')) / 'SNAPSHOT.json').is_file():
-                raise ValueError('this folder is a snapshot, not a complete backup')
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         elif backup_rootfs is not None:
             if backup_rootfs not in ('a', 'b') or params.get('candidate') or params.get('base'):
                 raise ValueError('choose backup rootfs A or B, without a built image or base')
@@ -437,14 +423,7 @@ class App:
             if action == "flash":
                 env["X28_FLASH"] = json.dumps({**{k: str(params.get(k) or "") or None for k in ("mode", "candidate", "backup", "copy", "prior", "slot", "backup_rootfs")},
                                                "backup_full": bool(params.get("backup_full")),
-<<<<<<< HEAD
                                                "only": params.get("only") or None,
-=======
-<<<<<<< HEAD
-                                               "only": params.get("only") or None,
-=======
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
                                                "base": None, "no_ssh": True, "no_uart": True, "loader": loader})  # a flash needs neither SSH nor a UART log
             if action == "build":
                 env["X28_BUILD"] = json.dumps({k: str(params.get(k) or "") for k in ("source", "backup", "tag")})

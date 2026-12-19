@@ -132,10 +132,6 @@ def stop_capture():
 
 
 def flash_full_cmd(args, uart, backup_copy):
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     """full_restore.py: images from the verified --backup. --only limits the write to those partitions."""
     cmd = ["--write", *tool_paths(args)]
     only = getattr(args, "only", None)
@@ -143,13 +139,6 @@ def flash_full_cmd(args, uart, backup_copy):
         only = ",".join(only)
     if only:
         cmd += ["--only", str(only)]
-<<<<<<< HEAD
-=======
-=======
-    """full_restore.py: every image from the verified --backup, not just a rootfs slot."""
-    cmd = ["--write", *tool_paths(args)]
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     cmd += ["--backup-copy", str(backup_copy)] if backup_copy else []
     cmd += ["--no-uart"] if getattr(args, "no_uart", False) else ["--uart-log", str(uart)]
     return cmd
@@ -297,18 +286,9 @@ def selftest():
     whole = flash_cmd(argparse.Namespace(mode='write', candidate_dir=None, base_dir=None, prior_identical=None,
                                         backup='Bk', loader='L', backup_full=True, no_uart=True), Path('u'), None)
     assert whole[0] == '--write' and '--no-uart' in whole and 'rootfs_a' not in whole
-<<<<<<< HEAD
     picked = flash_cmd(argparse.Namespace(mode='write', candidate_dir=None, base_dir=None, prior_identical=None,
                                           backup='Bk', loader='L', backup_full=True, no_uart=True, only='misc,mtd29'), Path('u'), None)
     assert picked[picked.index('--only') + 1] == 'misc,mtd29'
-=======
-<<<<<<< HEAD
-    picked = flash_cmd(argparse.Namespace(mode='write', candidate_dir=None, base_dir=None, prior_identical=None,
-                                          backup='Bk', loader='L', backup_full=True, no_uart=True, only='misc,mtd29'), Path('u'), None)
-    assert picked[picked.index('--only') + 1] == 'misc,mtd29'
-=======
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     assert b[0] == "rootfs_b" and "--base-dir" not in b  # #89: slot B is written from the backup, never from a base image
     asked = []
     power_off_countdown(2, ask=asked.append, sleep=lambda _: None)
@@ -355,17 +335,8 @@ def main():
     source = f.add_mutually_exclusive_group(required=True)
     source.add_argument("--candidate-dir")
     source.add_argument("--backup-rootfs", choices=("a", "b"), help="source rootfs from your verified --backup")
-<<<<<<< HEAD
     source.add_argument("--backup-full", action="store_true", help="restore images from your verified --backup")
     f.add_argument("--only", help="with --backup-full: comma-separated partitions (name, mtd29, or 29). Empty restores every image")
-=======
-<<<<<<< HEAD
-    source.add_argument("--backup-full", action="store_true", help="restore images from your verified --backup")
-    f.add_argument("--only", help="with --backup-full: comma-separated partitions (name, mtd29, or 29). Empty restores every image")
-=======
-    source.add_argument("--backup-full", action="store_true", help="restore every image from your verified --backup")
->>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
->>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     f.add_argument("--base-dir")
     f.add_argument("--slot", choices=("a", "b"), default="a", help="a: the image slot (default); b: the slot a stock unit boots, written over DL (no SSH, misc untouched)")
     f.add_argument("--prior-identical")
