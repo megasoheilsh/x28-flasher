@@ -384,7 +384,15 @@ def flash(fl, ui, cfg, preset=None):
     given = json.loads(os.environ["X28_FLASH"]) if os.environ.get("X28_FLASH") else None  # the page's form: only the typed phrase is asked
     if given:
         backup, loader = given["backup"], given["loader"]
+<<<<<<< HEAD
         preset = {k: given.get(k) for k in ("mode", "candidate", "base", "no_ssh", "no_uart", "slot", "backup_rootfs", "backup_full", "only")}
+=======
+<<<<<<< HEAD
+        preset = {k: given.get(k) for k in ("mode", "candidate", "base", "no_ssh", "no_uart", "slot", "backup_rootfs", "backup_full", "only")}
+=======
+        preset = {k: given.get(k) for k in ("mode", "candidate", "base", "no_ssh", "no_uart", "slot", "backup_rootfs", "backup_full")}
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     else:
         backup = ask_path(ui, cfg, "backup", "Folder with your verified backup", DEFAULT_BACKUP, True)
         loader = ask_path(ui, cfg, "loader", "Vendor download agent file (DA_BR.bin)", VENDOR_DA, False)
@@ -395,7 +403,15 @@ def flash(fl, ui, cfg, preset=None):
     manual = not given and not preset.get('candidate') and not backup_rootfs and not backup_full
     if manual:
         source = ui.select('Image source', [('Built/downloaded image', 'image'), ('Rootfs from this backup', 'backup'),
+<<<<<<< HEAD
                                             ('Partitions from this backup', 'full')])
+=======
+<<<<<<< HEAD
+                                            ('Partitions from this backup', 'full')])
+=======
+                                            ('Entire backup (all partitions)', 'full')])
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
         backup_full = source == 'full'
         if source == 'backup':
             backup_rootfs = ui.select('Backup source rootfs', [('rootfs_a', 'a'), ('rootfs_b', 'b')])
@@ -415,6 +431,10 @@ def flash(fl, ui, cfg, preset=None):
     no_uart = bool(preset["no_uart"] if "no_uart" in preset else ui.confirm(
         "No UART adapter? Then there is no boot log if the new image fails; the way back is a USB restore from your backup.", False))
     prior = None
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     only = preset.get('only')
     if isinstance(only, list):
         only = ','.join(str(name) for name in only if name)
@@ -430,6 +450,11 @@ def flash(fl, ui, cfg, preset=None):
             only = ui.select('Partition', [(f'mtd{p["index"]:02d} {p["name"]}', p['name']) for p in parts])
         elif scope == 'list':
             only = ui.text('Partitions, comma-separated (rootfs_a, mtd3, 15)')
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     if backup_full:
         prior = None
     elif mode == "write" and given:
@@ -440,12 +465,26 @@ def flash(fl, ui, cfg, preset=None):
             prior = ui.select("Rehearsal to build on", [("None: write without a rehearsal", None)] + [(r.name, str(r)) for r in runs])
         else:
             print("  " + paint("No rehearsal from the last 24 h with this version of the app: this write goes without one.", "dim"))
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     shown = ('entire backup' if backup_full and not only else (f'backup partitions {only}' if backup_full else (f'backup rootfs_{backup_rootfs} to slot {slot.upper()}' if backup_rootfs else str(candidate))))
     print(f"\n  {mode}: " + shown + (f"  base {base}" if base else ""))
     if not given and not ui.confirm("Continue to the UART and the typed confirmation?", True):
         return 0
     args = argparse.Namespace(mode=mode, candidate_dir=candidate, base_dir=base, prior_identical=prior,
                               backup_copy=given.get("copy") if given else None, backup=backup, loader=loader, no_ssh=no_ssh, no_uart=no_uart, slot=slot, backup_rootfs=backup_rootfs, backup_full=backup_full, only=only or None)
+<<<<<<< HEAD
+=======
+=======
+    print(f"\n  {mode}: " + ('entire backup (all partitions)' if backup_full else (f'backup rootfs_{backup_rootfs} to slot {slot.upper()}' if backup_rootfs else str(candidate))) + (f"  base {base}" if base else ""))
+    if not given and not ui.confirm("Continue to the UART and the typed confirmation?", True):
+        return 0
+    args = argparse.Namespace(mode=mode, candidate_dir=candidate, base_dir=base, prior_identical=prior,
+                              backup_copy=given.get("copy") if given else None, backup=backup, loader=loader, no_ssh=no_ssh, no_uart=no_uart, slot=slot, backup_rootfs=backup_rootfs, backup_full=backup_full)
+>>>>>>> 359aa480fff0c2bfdf85ad721478fe5170be7a2c
+>>>>>>> 62487a576c79ea2ee1c81bb31a1f556d7c4cd5c1
     code = fl.cmd_flash(args, ui)
     print("  " + (good("Done.") if code == 0 else bad(f"Stopped (exit {code}). The run folder above keeps the logs; nothing was retried.")))
     return code
