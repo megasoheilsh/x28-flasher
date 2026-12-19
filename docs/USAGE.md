@@ -25,7 +25,7 @@ Only one job runs at a time; changing pages does not stop it. Closing the window
 | Connect device | Read board information and stored boot selection | No |
 | Backup | Save and verify all partitions | No |
 | Get an image | Download a signed image, or build from a backup | No |
-| Flash OpenWrt | Write a built/downloaded image or restore a backup rootfs to A or B | **Yes**, including a rehearsal |
+| Flash OpenWrt | Write a built/downloaded image, restore a backup rootfs, or restore the entire backup | **Yes**, including a rehearsal |
 | Boot order | Choose the slot for the next power-up, over SSH | **Yes**, boot-selection records |
 | Root access | Add key-only SSH to supported stock firmware in slot B | **Yes**, slot B's overlay tail |
 | Read & verify | Compare a partition with its backed-up contents | No |
@@ -97,6 +97,20 @@ If boot-chain or other partitions were changed, restoring a rootfs alone may not
 
 The desktop backup-source option performs the actual write directly, without the built-image rehearsal switch. All writes still require explicit confirmation.
 For any stopped write, preserve logs and consult recovery guidance rather than retrying blindly.
+
+### Restore partitions from a backup
+
+Use this when you want specific MTD images back, or the whole captured set (for example after a flash that changed more than rootfs):
+
+1. Open **Flash OpenWrt** and choose **Partitions from this backup**.
+2. Select the **complete, verified backup folder from this unit**.
+3. Leave **All partitions** checked, or clear it and tick only the MTD images you want (for example `mtd3 misc` or `mtd29 rootfs_a`).
+4. Accept the risk checklist and type the phrase the tool shows. A single partition is named (`WRITE write misc FROM-BACKUP …`). The whole set uses `all-partitions`.
+5. Keep power and USB connected until each selected partition is compared and, if needed, rewritten and verified.
+
+The tool restores the chosen partitions from the highest MTD index downward. Partitions that already match the backup are left untouched.
+Unchecked partitions are not read or written. Best-effort partitions that the backup could not capture in full (listed in `DEGRADED.json`) are skipped, not written as filler bytes.
+Writing the boot chain or preloader can leave the modem unbootable if power or USB drops.
 
 ## Boot order
 

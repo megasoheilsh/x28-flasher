@@ -149,6 +149,10 @@ class CommandTests(unittest.TestCase):
             for bad in ({'backup_rootfs': 'c'}, {'backup_rootfs': 'a'}, {'candidate': str(backup)}, {'base': str(backup)}, {'accept': False}):
                 with self.assertRaises(ValueError):
                     gui.build_command(FakeFl, 'flash', {**params, **bad}, 'DA')
+            whole = {'slot': 'a', 'backup_full': True, 'backup': str(backup), 'mode': 'write', 'accept': True, 'only': ['misc']}
+            self.assertEqual(gui.build_command(FakeFl, 'flash', whole, 'DA')[-2:], ['run', 'flash'])
+            with self.assertRaisesRegex(ValueError, 'partition names'):
+                gui.build_command(FakeFl, 'flash', {**whole, 'only': ['misc', 'bad name']}, 'DA')
 
     def test_frozen_runs_itself(self):
         fl = types.SimpleNamespace(FROZEN=True, RECOVERY=Path("/r"))
